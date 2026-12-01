@@ -61,9 +61,11 @@ body {
   color: var(--white);
 }
 
-/* Prevent horizontal overflow on mobile */
+/* Prevent horizontal overflow on mobile.
+   `clip`, not `hidden`: `hidden` turns #root into a second scroll container,
+   which swallows wheel and touch scrolling instead of moving the page. */
 #root {
-  overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
 }
 
