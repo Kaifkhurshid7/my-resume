@@ -1,248 +1,265 @@
 /**
  * @file Loader.jsx
- * @description Highly stylized, AI-system inspired loading screen.
+ * @description Comic-book "web-slinger developer" loading screen.
  *
  * Animation logic:
- * 1. Progress counter flickers from 00.00 to 100.00% rapidly (computational feel).
- * 2. A four-stage pipeline (Ingest → Embed → Retrieve → Serve) lights up as
- *    progress passes each threshold, with a status line naming the current stage.
- * 3. Screen exit is a staggered 5-column "shutter" slide-up, revealing the site
- *    behind it like a hyper-modern aperture.
+ * 1. Spider webs draw themselves in two corners over a black halftone backdrop.
+ * 2. A spider drops down its thread as loading progresses.
+ * 3. A code panel types itself out in step with the progress counter, while
+ *    comic sound-effect bursts pop at set thresholds.
+ * 4. Screen exit is a staggered 5-column "shutter" slide-up, revealing the site.
+ *
+ * All artwork is original and drawn in code. Styles live in global.css.
  */
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { PERSONAL } from '../../data/portfolio';
 
-/** Boot stages; `at` is the progress (%) at which the stage becomes active. */
+const DURATION = 3800; // total loading duration in ms
+
+/** Status line; `at` is the progress (%) at which it becomes active. */
 const STAGES = [
-  { label: 'Ingest', status: 'chunking documents', at: 0 },
-  { label: 'Embed', status: 'generating embeddings', at: 25 },
-  { label: 'Retrieve', status: 'querying vector store', at: 50 },
-  { label: 'Serve', status: 'starting API server', at: 75 },
+  { status: 'loading developer profile', at: 0 },
+  { status: 'wiring up agents and RAG', at: 28 },
+  { status: 'tuning latency and cost', at: 56 },
+  { status: 'deploying to production', at: 82 },
 ];
 
-const MONO = '"Space Mono", monospace';
+/** Sound-effect bursts; each appears once progress passes `at`. */
+const BURSTS = [
+  { word: 'THWIP!', at: 18, position: 'loader-burst-1' },
+  { word: 'DEBUG!', at: 48, position: 'loader-burst-2' },
+  { word: 'SHIP IT!', at: 80, position: 'loader-burst-3' },
+];
+
+/** Code lines as [text, token type] pairs */
+const CODE = [
+  [['const ', 'key'], ['kaif = ', ''], ['new ', 'key'], ['Engineer', 'fn'], ['(', ''], ["'AI & Backend'", 'str'], [');', '']],
+  [['kaif.', ''], ['build', 'fn'], ['([', ''], ["'LLM agents'", 'str'], [', ', ''], ["'RAG'", 'str'], [', ', ''], ["'Go APIs'", 'str'], [']);', '']],
+  [['kaif.', ''], ['optimize', 'fn'], ['({ latency: ', ''], ["'-40%'", 'str'], [', cost: ', ''], ["'-30%'", 'str'], [' });', '']],
+  [['// with great code comes great responsibility', 'note']],
+  [['await ', 'key'], ['kaif.', ''], ['deploy', 'fn'], ['(', ''], ["'production'", 'str'], [');', '']],
+];
+
+const textLength = (tokens) => tokens.reduce((total, [text]) => total + text.length, 0);
+const CODE_LENGTH = textLength(CODE.flat());
+
+/** Each line with the character offset at which it, and each token, starts */
+const CODE_ROWS = CODE.map((line, row) => {
+  const start = textLength(CODE.slice(0, row).flat());
+  return {
+    start,
+    end: start + textLength(line),
+    tokens: line.map(([text, type], i) => ({ text, type, start: start + textLength(line.slice(0, i)) })),
+  };
+});
+
+/** Name split into words and letters; `order` staggers the drop-in */
+const NAME_WORDS = PERSONAL.name.split(' ').map((text, w, words) => {
+  const offset = words.slice(0, w).join('').length;
+  return { text, letters: [...text].map((char, i) => ({ char, order: offset + i })) };
+});
+
+/** Builds one quarter web anchored at the top-left of a 400 x 400 box */
+const buildWeb = () => {
+  const angles = [0, 18, 36, 54, 72, 90].map((deg) => (deg * Math.PI) / 180);
+  const point = (r, a) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+
+  const spokes = angles.map((a) => `M0 0 L${point(400, a)}`);
+  const rings = [60, 120, 185, 255, 330].map((r) =>
+    angles.slice(1).reduce(
+      // Each segment sags toward the corner, like real silk
+      (path, a, i) => `${path} Q${point(r * 0.84, (a + angles[i]) / 2)} ${point(r, a)}`,
+      `M${point(r, angles[0])}`
+    )
+  );
+
+  return [...spokes, ...rings];
+};
+
+const WEB_PATHS = buildWeb();
+
+const Web = ({ className }) => (
+  <svg className={`loader-web ${className}`} viewBox="0 0 400 400" aria-hidden="true">
+    {WEB_PATHS.map((d, i) => (
+      <motion.path
+        key={d}
+        d={d}
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.9, delay: i * 0.09, ease: 'easeOut' }}
+      />
+    ))}
+  </svg>
+);
+
+const Spider = () => (
+  <svg className="loader-spider" viewBox="0 0 100 100" aria-hidden="true">
+    <g className="loader-spider-legs">
+      <path d="M42 42 L22 30 L14 10" />
+      <path d="M40 50 L16 46 L4 32" />
+      <path d="M40 58 L18 64 L8 82" />
+      <path d="M43 64 L30 80 L28 96" />
+      <path d="M58 42 L78 30 L86 10" />
+      <path d="M60 50 L84 46 L96 32" />
+      <path d="M60 58 L82 64 L92 82" />
+      <path d="M57 64 L70 80 L72 96" />
+    </g>
+    <ellipse cx="50" cy="40" rx="11" ry="12" />
+    <ellipse cx="50" cy="64" rx="15" ry="19" />
+    <path className="loader-spider-eye" d="M42 36 Q47 36 48 43 Q42 43 42 36 Z" />
+    <path className="loader-spider-eye" d="M58 36 Q53 36 52 43 Q58 43 58 36 Z" />
+  </svg>
+);
+
+/** Renders the code with only the first `typed` characters visible */
+const TypedCode = ({ typed }) => (
+  <pre className="loader-code">
+    {CODE_ROWS.map((line, row) => {
+      const isLast = row === CODE_ROWS.length - 1;
+      const hasCursor = typed >= line.start && (typed < line.end || isLast);
+
+      return (
+        <div className="loader-line" key={line.start}>
+          <span className="loader-line-num">{row + 1}</span>
+          <code>
+            {line.tokens.map((token) => (
+              <span key={token.start} className={token.type ? `loader-token-${token.type}` : undefined}>
+                {token.text.slice(0, Math.max(typed - token.start, 0))}
+              </span>
+            ))}
+            {hasCursor && <span className="loader-cursor" />}
+          </code>
+        </div>
+      );
+    })}
+  </pre>
+);
 
 const Loader = ({ isVisible, onComplete }) => {
-  const [displayProgress, setDisplayProgress] = useState('00.00');
   const [progress, setProgress] = useState(0);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible) return undefined;
 
-    const duration = 2800; // total loading duration in ms
     const startTime = Date.now();
-    let rAF;
+    let frame;
+    let timer;
 
     const animate = () => {
-      const elapsed = Date.now() - startTime;
-      const fraction = Math.min(elapsed / duration, 1);
-      const baseProgress = fraction * 100;
-      setProgress(baseProgress);
+      const fraction = Math.min((Date.now() - startTime) / DURATION, 1);
+      setProgress(fraction * 100);
 
-      if (fraction >= 1) {
-        setProgress(100);
-        setDisplayProgress('100.00');
-        setTimeout(() => {
-          if (onComplete) onComplete();
-        }, 500); // Brief pause at 100% before triggering exit
+      if (fraction < 1) {
+        frame = requestAnimationFrame(animate);
       } else {
-        // Fast random jitter gives a computational / crunching numbers effect
-        const jitter = Math.random() * 0.99;
-        setDisplayProgress((baseProgress + jitter).toFixed(2).padStart(5, '0'));
-        rAF = requestAnimationFrame(animate);
+        timer = setTimeout(() => onComplete?.(), 500); // brief pause at 100%
       }
     };
 
-    rAF = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rAF);
+    frame = requestAnimationFrame(animate);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
   }, [isVisible, onComplete]);
 
-  const activeStage = STAGES.reduce((acc, st, i) => (progress >= st.at ? i : acc), 0);
+  const percent = Math.floor(progress);
   const done = progress >= 100;
-
-  // Framer Motion variants
-  const panelVariants = {
-    initial: { height: '100vh', top: 0 },
-    exit: (i) => ({
-      height: 0,
-      transition: {
-        duration: 0.9,
-        ease: [0.76, 0, 0.24, 1], // Premium easing (quintic)
-        delay: i * 0.08,
-      },
-    }),
-  };
-
-  const overlayVariants = {
-    initial: { opacity: 1 },
-    exit: { opacity: 0, transition: { duration: 0.4, ease: 'easeOut' } },
-  };
+  const stage = STAGES.reduce((current, s) => (progress >= s.at ? s : current), STAGES[0]);
+  // Typing finishes slightly early so the last line can be read
+  const typed = Math.floor(Math.min(progress / 90, 1) * CODE_LENGTH);
 
   return (
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          key="loader-wrapper"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 9999,
-            display: 'flex',
-            pointerEvents: 'none',
-          }}
-          // Parent holds the unmount for 1.4s to let the staggered columns finish
-          exit={{ opacity: 1, transition: { duration: 1.4 } }}
+          key="loader"
+          className="loader"
+          role="status"
+          aria-label="Loading portfolio"
+          // Parent holds the unmount while the staggered columns finish
+          exit={{ opacity: 1, transition: { duration: 1.3 } }}
         >
-          {/* 5 Background Shutter Panels */}
-          {[...Array(5)].map((_, i) => (
+          {/* 5 background shutter panels */}
+          {[0, 1, 2, 3, 4].map((i) => (
             <motion.div
-              key={`panel-${i}`}
-              custom={i}
-              variants={panelVariants}
-              initial="initial"
-              exit="exit"
-              style={{
-                flex: 1,
-                backgroundColor: '#0D0D0D', // Dark Ink
-                borderRight: i < 4 ? '1px solid rgba(255,255,255,0.03)' : 'none',
-                transformOrigin: 'top',
-              }}
+              key={i}
+              className="loader-panel"
+              style={{ left: `${i * 20}%` }}
+              initial={{ y: 0 }}
+              exit={{ y: '-101%', transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1], delay: i * 0.08 } }}
             />
           ))}
 
-          {/* Content Overlay (Absolute, laid over the panels) */}
-          <motion.div
-            variants={overlayVariants}
-            initial="initial"
-            exit="exit"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              padding: 'clamp(20px, 4vw, 40px)',
-              color: '#FFFFFF',
-            }}
-          >
-            {/* Top Row: System Status & Progress */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <span style={{ fontFamily: '"Space Mono", monospace', fontSize: '10px', color: 'rgba(255,255,255,0.4)', letterSpacing: '0.15em' }}>
-                  BOOTING // RAG_PIPELINE
-                </span>
-                <span style={{ fontFamily: '"Space Mono", monospace', fontSize: '10px', color: 'rgba(255,255,255,0.2)', letterSpacing: '0.15em' }}>
-                  VECTOR_STORE · LLM_AGENTS · API
-                </span>
-              </div>
+          <motion.div className="loader-stage" exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+            <Web className="loader-web-top" />
+            <Web className="loader-web-bottom" />
 
-              <div style={{
-                fontFamily: '"Space Mono", monospace',
-                fontSize: 'clamp(24px, 4vw, 32px)',
-                lineHeight: 1,
-                fontVariantNumeric: 'tabular-nums',
-                letterSpacing: '-0.03em'
-              }}>
-                {displayProgress}%
-              </div>
+            {/* Spider on its thread, dropping with progress */}
+            <div className="loader-drop" aria-hidden="true">
+              <span className="loader-thread" style={{ height: `${6 + progress * 0.52}vh` }} />
+              <Spider />
             </div>
 
-            {/* Center Area: Radial Graphic & Typography */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+            {BURSTS.map((burst) => (
+              progress >= burst.at && (
+                <motion.div
+                  key={burst.word}
+                  className={`loader-burst ${burst.position}`}
+                  initial={reduceMotion ? false : { scale: 0, rotate: -40 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 13 }}
+                  aria-hidden="true"
+                >
+                  <span>{burst.word}</span>
+                </motion.div>
+              )
+            ))}
 
-              {/* Pipeline: Ingest → Embed → Retrieve → Serve */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1, ease: 'easeOut' }}
-                style={{ marginBottom: '40px', width: 'min(440px, 86vw)' }}
-              >
-                <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between' }}>
-                  {/* Track */}
-                  <div style={{ position: 'absolute', left: 6, right: 6, top: 5, height: 1, backgroundColor: 'rgba(255,255,255,0.12)' }} />
-                  {/* Fill */}
-                  <div
-                    style={{
-                      position: 'absolute', left: 6, top: 5, height: 1,
-                      width: `calc((100% - 12px) * ${progress / 100})`,
-                      backgroundColor: '#FFFFFF',
-                    }}
-                  />
-                  {STAGES.map((st, i) => {
-                    const reached = i <= activeStage;
-                    return (
-                      <div key={st.label} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-                        <span
-                          style={{
-                            width: 11, height: 11, borderRadius: '50%',
-                            border: '1px solid rgba(255,255,255,0.5)',
-                            backgroundColor: reached ? '#FFFFFF' : '#0D0D0D',
-                            boxShadow: i === activeStage && !done ? '0 0 0 4px rgba(255,255,255,0.12)' : 'none',
-                            transition: 'all 0.3s',
-                          }}
-                        />
-                        <span style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: reached ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.25)', transition: 'color 0.3s' }}>
-                          {st.label}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </motion.div>
+            <motion.div
+              className="loader-comic"
+              initial={reduceMotion ? false : { opacity: 0, y: 40, rotate: -4 }}
+              animate={{ opacity: 1, y: 0, rotate: -1 }}
+              transition={{ type: 'spring', stiffness: 140, damping: 14 }}
+            >
+              <div className="loader-comic-head">
+                <span>kaif.js</span>
+                <span>Issue #01</span>
+              </div>
 
-              {/* Name Reveal */}
-              <motion.h1
-                initial={{ opacity: 0, filter: 'blur(12px)', y: 20 }}
-                animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-                transition={{ delay: 0.3, duration: 1.2, ease: 'easeOut' }}
-                style={{
-                  fontFamily: '"DM Serif Display", serif',
-                  fontSize: 'clamp(40px, 8vw, 84px)',
-                  lineHeight: 1,
-                  margin: 0,
-                  letterSpacing: '-0.02em'
-                }}
-              >
-                Kaif Khurshid
-              </motion.h1>
+              <TypedCode typed={typed} />
 
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.8, duration: 0.8 }}
-                style={{
-                  fontFamily: '"Space Mono", monospace',
-                  fontSize: '10px',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.3em',
-                  color: 'rgba(255,255,255,0.6)',
-                  marginTop: '16px'
-                }}
-              >
-                AI & Backend Developer
-              </motion.p>
-
-              <p style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.4)', marginTop: 40, height: 14 }}>
-                {done ? '> ready' : `> ${STAGES[activeStage].status}...`}
-              </p>
-            </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', overflow: 'hidden' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <span style={{ fontFamily: '"Space Mono", monospace', fontSize: '9px', color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em' }}>
-                  LLM Agents · RAG · Backend APIs
-                </span>
-                <span style={{ fontFamily: '"Space Mono", monospace', fontSize: '9px', color: 'rgba(255,255,255,0.3)', letterSpacing: '0.15em' }}>
-                  PYTHON · DJANGO · FASTAPI
+              <div className="loader-meter">
+                <span className="loader-status">{done ? 'ready — welcome in' : `${stage.status}...`}</span>
+                <span className="loader-percent">{percent}%</span>
+                <span className="loader-bar">
+                  <span style={{ width: `${progress}%` }} />
                 </span>
               </div>
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: '60px' }}
-                transition={{ delay: 1, duration: 1 }}
-                style={{ height: '1px', backgroundColor: 'rgba(255,255,255,0.3)' }}
-              />
-            </div>
+            </motion.div>
+
+            {/* Letters drop in one by one; the surname is outlined */}
+            <h1 className="loader-name" aria-label={PERSONAL.name}>
+              {NAME_WORDS.map((word) => (
+                <span className="loader-word" key={word.text} aria-hidden="true">
+                  {word.letters.map((letter) => (
+                    <motion.span
+                      key={letter.order}
+                      className="loader-char"
+                      initial={reduceMotion ? false : { y: -60, opacity: 0, rotate: -25 }}
+                      animate={{ y: 0, opacity: 1, rotate: 0 }}
+                      transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.25 + letter.order * 0.08 }}
+                    >
+                      {letter.char}
+                    </motion.span>
+                  ))}
+                </span>
+              ))}
+            </h1>
+            <p className="loader-role">Your friendly neighbourhood AI engineer</p>
           </motion.div>
         </motion.div>
       )}

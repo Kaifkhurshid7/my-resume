@@ -2,9 +2,9 @@
  * @file Activities.jsx
  * @description Achievements and leadership roles section.
  *
- * Two-column layout:
- * - Left: Major achievements with badges, descriptions, and metadata
- * - Right: Positions of responsibility with role chips
+ * Two ruled grids:
+ * - Awards: two side-by-side cards with rank, badge, date and location
+ * - Positions of responsibility: three equal columns
  *
  * Uses dangerouslySetInnerHTML for role descriptions that contain
  * <strong> tags for emphasis (data is author-controlled, not user input).
@@ -12,83 +12,91 @@
 
 import { Award, Sparkles, MapPin, Calendar } from 'lucide-react';
 import FadeIn from '../common/FadeIn';
+import SectionSummary from '../common/SectionSummary';
 import { ACHIEVEMENTS, ROLES } from '../../data/portfolio';
 
 /** Maps icon string identifiers to Lucide components */
 const ICON_MAP = { Award, Sparkles };
 
+/** Headline figures for the section header */
+const ACTIVITY_STATS = [
+  { label: 'Awards', value: ACHIEVEMENTS.length },
+  { label: 'Roles held', value: ROLES.length },
+  { label: 'Fest participants', value: '700+' },
+];
+
 const Activities = () => (
   <section id="activities" className="section">
     {/* Section header */}
-    <div className="section-header">
+    <div className="section-header section-header--feature">
       <div className="section-header-left">
         <FadeIn>
-          <p className="section-eyebrow" style={{ color: '#8A6F00' }}>
-            <Award size={11} style={{ display: 'inline', marginRight: 8 }} />
-            Honors & Impact
-          </p>
+          <p className="section-eyebrow">Honors &amp; Impact</p>
           <h2 className="section-title">Beyond the<br /><em>Codebase.</em></h2>
         </FadeIn>
       </div>
-      <div className="section-header-right">
-        <FadeIn delay={0.1}>
-          <p className="section-note">
-            Recognition, leadership, and community-building beyond just writing code.
-          </p>
-        </FadeIn>
-      </div>
+      <SectionSummary
+        note="Recognition, leadership, and community-building beyond just writing code."
+        stats={ACTIVITY_STATS}
+      />
     </div>
 
-    <div className="achieve-layout">
-      {/* Achievements column */}
-      <div className="achieve-main">
-        {ACHIEVEMENTS.map((item, i) => {
-          const IconComponent = ICON_MAP[item.icon];
-          return (
-            <FadeIn key={i} delay={i * 0.1}>
-              <div className="achieve-card">
-                <div className="achieve-badge">
-                  {IconComponent && <IconComponent size={11} />}
+    {/* Awards */}
+    <div className="honor-grid honor-grid--awards">
+      {ACHIEVEMENTS.map((item, i) => {
+        const IconComponent = ICON_MAP[item.icon];
+        return (
+          <FadeIn key={item.title} delay={i * 0.1}>
+            <article className="honor-card">
+              <div className="honor-strip">
+                <span className="honor-num">{item.rank}</span>
+                <p className="honor-label">
+                  {IconComponent && <IconComponent size={13} />}
                   {item.badge}
-                </div>
-                <h3 className="achieve-title" style={{ whiteSpace: 'pre-line' }}>
-                  {item.title}
-                </h3>
-                <p className="achieve-desc">{item.desc}</p>
-                <div className="achieve-meta">
-                  <span className="achieve-meta-item">
-                    <MapPin size={10} />{item.location}
-                  </span>
-                  <span className="achieve-meta-item">
-                    <Calendar size={10} />{item.date}
-                  </span>
-                </div>
+                </p>
+                <p className="honor-date">
+                  <Calendar size={12} />
+                  {item.date}
+                </p>
               </div>
-            </FadeIn>
-          );
-        })}
-      </div>
 
-      {/* Roles column */}
-      <div className="roles-col">
-        <p className="section-eyebrow" style={{ padding: '28px 40px', borderBottom: '1px solid var(--rule)' }}>
-          Positions of Responsibility
-        </p>
+              <div className="honor-body">
+                <h3 className="honor-title">{item.title}</h3>
+                <p className="honor-desc">{item.desc}</p>
+              </div>
 
-        {ROLES.map((role, i) => (
-          <FadeIn key={i} delay={i * 0.05}>
-            <div className="role-card">
-              <span className="role-chip">{role.chip}</span>
-              <h4 className="role-title">{role.title}</h4>
+              <p className="honor-foot">
+                <MapPin size={12} />
+                {item.location}
+              </p>
+            </article>
+          </FadeIn>
+        );
+      })}
+    </div>
+
+    {/* Positions of responsibility */}
+    <h3 className="honor-heading">Positions of Responsibility</h3>
+    <div className="honor-grid honor-grid--roles">
+      {ROLES.map((role, i) => (
+        <FadeIn key={role.title} delay={i * 0.05}>
+          <article className="honor-card">
+            <div className="honor-strip">
+              <span className="honor-num">{String(i + 1).padStart(2, '0')}</span>
+              <p className="honor-label">{role.chip}</p>
+            </div>
+
+            <div className="honor-body">
+              <h4 className="honor-role">{role.title}</h4>
               {/* Safe: content is author-controlled from data/portfolio.js */}
               <p
-                className="role-desc"
+                className="honor-desc"
                 dangerouslySetInnerHTML={{ __html: role.desc }}
               />
             </div>
-          </FadeIn>
-        ))}
-      </div>
+          </article>
+        </FadeIn>
+      ))}
     </div>
   </section>
 );

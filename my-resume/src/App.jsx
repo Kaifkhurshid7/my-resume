@@ -3,7 +3,7 @@
  * @description Root application component — portfolio layout orchestrator.
  *
  * Responsibilities:
- * - Manages intro loader visibility (letter-by-letter name → initials → exit)
+ * - Manages intro loader visibility (see Loader.jsx)
  * - Manages mobile menu open/close state
  * - Composes all page sections in correct order
  * - Imports global stylesheet (loaded once at app root)
