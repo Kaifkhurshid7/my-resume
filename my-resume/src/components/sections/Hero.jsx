@@ -4,7 +4,7 @@
  *
  * Two-column layout (stacks on mobile):
  * - Left: role tag, headline, bio, action buttons + social links
- * - Right: profile photo with floating badge
+ * - Right: animated profile photo (see HeroVisual)
  *
  * All personal data is sourced from the centralized data store,
  * keeping this component purely presentational.
@@ -13,7 +13,7 @@
 import { Github, Linkedin, Mail, Download } from 'lucide-react';
 import FadeIn from '../common/FadeIn';
 import { PERSONAL } from '../../data/portfolio';
-import kaifImg from '../../assets/kaif.jpg';
+import HeroVisual from './HeroVisual';
 
 const Hero = () => (
   <section id="home" className="hero section">
@@ -66,21 +66,9 @@ const Hero = () => (
       </FadeIn>
     </div>
 
-    {/* Right column — profile photo */}
-    <div className="hero-right" style={{ alignItems: 'center' }}>
-      <FadeIn delay={0.15}>
-        <div className="hero-photo-wrap">
-          <img
-            src={kaifImg}
-            alt={`${PERSONAL.name} — ${PERSONAL.role}`}
-            className="hero-photo"
-            loading="eager"
-          />
-          <div className="hero-badge">
-            {PERSONAL.role}
-          </div>
-        </div>
-      </FadeIn>
+    {/* Right column — animated profile photo */}
+    <div className="hero-right">
+      <HeroVisual />
     </div>
   </section>
 );

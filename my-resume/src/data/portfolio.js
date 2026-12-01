@@ -12,6 +12,7 @@
 export const NAV_LINKS = [
   { name: 'Intro', id: 'home' },
   { name: 'Tech', id: 'tech' },
+  { name: 'Experience', id: 'experience' },
   { name: 'Work', id: 'work' },
   { name: 'Activities', id: 'activities' },
   { name: 'Contact', id: 'contact' },
@@ -59,17 +60,16 @@ export const TECH_CATEGORIES = [
   {
     id: 'ai_backend',
     title: 'AI & Backend',
-    icon: 'Brain',
     subcategories: [
-      { label: 'AI / ML', items: ['LLMs', 'RAG', 'LangChain', 'LangGraph', 'Vector Databases', 'Embeddings', 'Prompt Engineering', 'PyTorch', 'Scikit-learn', 'OpenCV', 'OCR'] },
-      { label: 'Backend & Frameworks', items: ['Django REST Framework', 'FastAPI', 'Flask', 'Node.js', 'Express.js', 'Microservices', 'JWT Auth', 'WebSockets', 'Celery', 'Socket.IO', 'React.js'] },
-      { label: 'Databases & Caching', items: ['MySQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Vector Stores', 'Query Optimization'] },
+      { label: 'AI / ML', icon: 'Brain', items: ['LLMs', 'RAG', 'LangChain', 'LangGraph', 'Vector Databases', 'Embeddings', 'Prompt Engineering', 'PyTorch', 'Scikit-learn', 'OpenCV', 'OCR'] },
+      { label: 'Backend & Frameworks', icon: 'Server', items: ['Django REST Framework', 'FastAPI', 'Flask', 'Node.js', 'Express.js', 'Microservices', 'JWT Auth', 'WebSockets', 'Celery', 'Socket.IO', 'React.js'] },
+      { label: 'Databases & Caching', icon: 'Database', items: ['MySQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Vector Stores', 'Query Optimization'] },
     ],
   },
   {
     id: 'tools',
     title: 'Cloud, DevOps & CS',
-    icon: 'Wrench',
+    icon: 'Cloud',
     items: ['AWS (EC2, S3)', 'Docker', 'Git & GitHub', 'Linux', 'Postman', 'System Design', 'DSA', 'OOP', 'DBMS', 'Operating Systems', 'Computer Networks'],
   },
 ];
@@ -79,6 +79,7 @@ export const CURRENTLY_LEARNING = {
   subtitle: '& Agent Workflows',
   description: 'LoRA fine-tuning and evaluation for RAGA, plus human-in-the-loop agent graphs with LangGraph.',
   label: 'Applied LLM Engineering',
+  topics: ['LoRA Fine-tuning', 'LLM Evaluation', 'LangGraph', 'Human-in-the-loop'],
 };
 
 // ─── Education ────────────────────────────────────────────────────────────────
@@ -111,18 +112,31 @@ export const EDUCATION = [
 
 export const EXPERIENCE = [
   {
+    company: 'Scalric',
+    role: 'AI Engineer',
+    duration: 'October 2026 — Present',
+    location: 'Remote',
+    desc: 'Building a client-facing AI platform, from system design through to cloud deployment.',
+    points: [
+      'Led end-to-end delivery of the platform: Golang microservices, REST APIs, LLM and RAG integration, and GCP deployment with Docker and CI/CD.',
+      'Built agentic workflows with LangChain, tool calling and vector search, improving RAG retrieval accuracy by 25% through chunking, embedding tuning and re-ranking.',
+      'Cut latency by 40% and LLM costs by 30% using goroutines, Redis caching and async queues, and integrated subscription billing with idempotent webhooks and JWT-secured APIs.',
+      'Shipped 2+ internal AI tools, including a RAG knowledge assistant and document-processing automation, saving the team 15+ hours per week.',
+    ],
+    tech: ['Golang', 'REST APIs', 'LLMs / RAG', 'LangChain', 'Vector Search', 'Redis', 'Docker', 'GCP', 'CI/CD', 'JWT'],
+    highlights: ['2+ internal AI tools', '25% better retrieval', '40% lower latency', '30% lower LLM costs'],
+  },
+  {
     company: 'LexiAI',
     role: 'AI & Backend Developer Intern',
-    duration: 'March 2026 — Present',
+    duration: 'March 2026 — October 2026',
     location: 'Remote',
     desc: 'Backend and LLM engineering for LexiAI, a legal-tech and education platform supporting 1,000+ legal professionals.',
     points: [
-      'Engineered 18+ production REST APIs across 8+ Django applications using Django REST Framework and a multi-tenant architecture.',
-      'Built LLM and RAG-powered backend services for legal document generation, intelligent suggestions and automated workflows, using vector retrieval and asynchronous processing.',
-      'Implemented secure OTP authentication, RBAC and tenant isolation across 40+ database models, integrating Twilio for OTP/SMS and notifications.',
-      'Optimized 25+ SQL queries and added Celery, caching, indexing and WebSockets: 20%+ lower API latency and real-time collaboration.',
-      'Engineered credit consumption logic for subscription plans: configurable feature costs, automated deduction and real-time usage tracking across AI workflows.',
-      'Built a KPI and analytics dashboard for law-school student performance, aggregating assessment, submission, attendance and evaluation data.',
+      'Engineered 18+ production REST APIs across 8+ multi-tenant Django applications, including LLM and RAG services for legal document generation and automated workflows.',
+      'Secured the platform with OTP authentication, RBAC and tenant isolation across 40+ database models, using Twilio for SMS and notifications.',
+      'Cut API latency by 20%+ by optimizing 25+ SQL queries and adding Celery, caching and indexing, and enabled real-time collaboration with WebSockets.',
+      'Built credit-based usage billing for subscription plans and an analytics dashboard for law-school student performance.',
     ],
     tech: ['Django REST Framework', 'Python', 'LLMs / RAG', 'Vector Retrieval', 'Celery', 'Redis', 'WebSockets', 'Twilio', 'RBAC', 'Multi-tenancy'],
     highlights: ['18+ production APIs', 'RAG & LLM Services', '20%+ lower API latency', '1,000+ users supported'],
@@ -234,6 +248,7 @@ export const PROJECTS = PROJECT_GROUPS.flatMap((g) => g.projects);
 
 export const ACHIEVEMENTS = [
   {
+    rank: '1st',
     badge: 'National Winner',
     icon: 'Award',
     title: '1st Prize —\nACM India Summit',
@@ -242,6 +257,7 @@ export const ACHIEVEMENTS = [
     date: 'December 2025',
   },
   {
+    rank: '2nd',
     badge: 'Innovation Award',
     icon: 'Sparkles',
     title: 'Runner-up —\nXamboree Idea Competition',

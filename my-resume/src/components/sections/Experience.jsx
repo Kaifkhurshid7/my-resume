@@ -2,43 +2,53 @@
  * @file Experience.jsx
  * @description Professional experience timeline section.
  *
- * Renders a grid of experience cards displaying internships and work history.
- * Each card shows company, role, duration, location, description, and tech stack.
+ * Renders each role as a two-column entry: company, duration and location on
+ * the left; role, summary, key points and tech stack on the right.
  * Data is driven entirely from the EXPERIENCE array in the data store.
  */
 
-import { MapPin, Calendar } from 'lucide-react';
 import FadeIn from '../common/FadeIn';
+import SectionSummary from '../common/SectionSummary';
 import { EXPERIENCE } from '../../data/portfolio';
+
+/** Headline figures for the section header, taken from the entries below */
+const EXPERIENCE_STATS = [
+  { label: 'Roles', value: EXPERIENCE.length },
+  { label: 'Production APIs', value: '18+' },
+  { label: 'Lower latency', value: '40%' },
+];
 
 const Experience = () => (
   <section id="experience" className="section">
     {/* Section header */}
-    <div className="section-header">
+    <div className="section-header section-header--feature">
       <div className="section-header-left">
         <FadeIn>
           <p className="section-eyebrow">Professional Journey</p>
           <h2 className="section-title">Work<br /><em>Experience.</em></h2>
         </FadeIn>
       </div>
-      <div className="section-header-right">
-        <FadeIn delay={0.1}>
-          <p className="section-note">
-            Multi-tenant Django APIs, LLM and RAG services, and real-time features for a legal-tech platform.
-          </p>
-        </FadeIn>
-      </div>
+      <SectionSummary
+        note="AI platforms, LLM and RAG services, and scalable Go and Django backends in production."
+        stats={EXPERIENCE_STATS}
+      />
     </div>
 
-    {/* Experience cards */}
-    <div className="exp-grid">
+    {/* Experience entries */}
+    <div className="exp-list">
       {EXPERIENCE.map((exp, i) => (
-        <FadeIn key={i} delay={i * 0.07}>
-          <div className="exp-card">
+        <FadeIn key={exp.company} delay={i * 0.07}>
+          <article className="exp-item">
             <div>
-              <p className="exp-company">{exp.company}</p>
-              <h3 className="exp-role">{exp.role}</h3>
+              <h3 className="exp-company">{exp.company}</h3>
+              <p className="exp-meta">{exp.duration}</p>
+              <p className="exp-meta">{exp.location}</p>
+            </div>
+
+            <div className="exp-body">
+              <h4 className="exp-role">{exp.role}</h4>
               <p className="exp-desc">{exp.desc}</p>
+
               {exp.points && (
                 <ul className="exp-points">
                   {exp.points.map((pt) => (
@@ -46,29 +56,15 @@ const Experience = () => (
                   ))}
                 </ul>
               )}
-            </div>
 
-            {/* Tech stack */}
-            <div className="exp-tech">
-              {exp.tech.map((t, idx) => (
-                <span key={idx} className="exp-tech-tag">{t}</span>
-              ))}
+              {/* Tech stack */}
+              <ul className="exp-tech">
+                {exp.tech.map((t) => (
+                  <li key={t} className="exp-tech-tag">{t}</li>
+                ))}
+              </ul>
             </div>
-
-            {/* Footer with meta info */}
-            <div className="exp-footer">
-              <div className="exp-meta">
-                <span className="exp-meta-item">
-                  <Calendar size={11} />
-                  {exp.duration}
-                </span>
-                <span className="exp-meta-item">
-                  <MapPin size={11} />
-                  {exp.location}
-                </span>
-              </div>
-            </div>
-          </div>
+          </article>
         </FadeIn>
       ))}
     </div>
