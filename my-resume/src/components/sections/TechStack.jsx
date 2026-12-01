@@ -2,22 +2,37 @@
  * @file TechStack.jsx
  * @description Technical skills section with categorized skill cards.
  *
- * Renders a grid (responsive 2-col on tablet/mobile):
- * - Dynamic skill category cards driven by TECH_CATEGORIES data
+ * Renders a uniform 3 x 2 grid (single column on tablet/mobile):
+ * - One card per skill group, driven by TECH_CATEGORIES data
  * - A decorative code snippet in the Languages card to fill space
- * - A special dark "Currently Learning" card for emphasis
+ * - A "Currently Learning" card with topics and a short focus note
  *
- * Each category can have flat items or subcategories (e.g., Backend
- * splits into Frameworks and Databases).
+ * Categories with subcategories (e.g., AI & Backend) are flattened so that
+ * every subcategory gets its own card.
  */
 
-import { Terminal, Database, Brain, Globe, ChevronRight, Code, Cloud } from 'lucide-react';
+import { Terminal, Database, Brain, Server, Sparkles, Cloud } from 'lucide-react';
 import { motion } from 'framer-motion';
 import FadeIn from '../common/FadeIn';
+import SectionSummary from '../common/SectionSummary';
 import { TECH_CATEGORIES, CURRENTLY_LEARNING } from '../../data/portfolio';
 
 /** Maps icon string identifiers to Lucide components */
-const ICON_MAP = { Terminal, Database, Brain, Globe, Wrench: Cloud };
+const ICON_MAP = { Terminal, Database, Brain, Server, Cloud };
+
+/** One card per category; subcategories each get their own card */
+const TECH_CARDS = TECH_CATEGORIES.flatMap((cat) =>
+  cat.subcategories
+    ? cat.subcategories.map((sub) => ({ id: sub.label, title: sub.label, icon: sub.icon, items: sub.items }))
+    : [cat]
+);
+
+/** Headline counts for the section header, derived from the skill data */
+const TECH_STATS = [
+  { label: 'Skills', value: TECH_CARDS.reduce((total, card) => total + card.items.length, 0) },
+  { label: 'Areas', value: TECH_CARDS.length },
+  { label: 'Languages', value: TECH_CARDS.find((card) => card.id === 'languages').items.length },
+];
 
 /** Decorative code snippet shown in the Languages card */
 const CodeDecoration = () => (
@@ -50,82 +65,66 @@ const CodeDecoration = () => (
 const TechStack = () => (
   <section id="tech" className="section">
     {/* Section header */}
-    <div className="section-header">
+    <div className="section-header section-header--feature">
       <div className="section-header-left">
         <FadeIn>
           <p className="section-eyebrow">Technical Capabilities</p>
           <h2 className="section-title">Technical<br /><em>Stack.</em></h2>
         </FadeIn>
       </div>
-      <div className="section-header-right">
-        <FadeIn delay={0.1}>
-          <p className="section-note">
-            LLM and RAG services, Python backends, machine learning and the system design that holds them together.
-          </p>
-        </FadeIn>
-      </div>
+      <SectionSummary
+        note="LLM and RAG services, Python backends, machine learning and the system design that holds them together."
+        stats={TECH_STATS}
+      />
     </div>
 
     {/* Skills grid */}
     <div className="tech-grid">
-      {TECH_CATEGORIES.map((cat, i) => {
-        const IconComponent = ICON_MAP[cat.icon];
+      {TECH_CARDS.map((card, i) => {
+        const IconComponent = ICON_MAP[card.icon];
         return (
-          <FadeIn key={cat.id} delay={i * 0.05}>
+          <FadeIn key={card.id} delay={i * 0.05}>
             <div className="tech-card">
               <div className="tech-icon">
                 {IconComponent && <IconComponent size={20} />}
               </div>
-              <p className="tech-card-title">{cat.title}</p>
+              <p className="tech-card-title">{card.title}</p>
 
-              {/* Flat items list */}
-              {cat.items && (
-                <div>
-                  {cat.items.map((item) => (
-                    <span className="tech-tag" key={item}>{item}</span>
-                  ))}
-                </div>
-              )}
-
-              {/* Subcategorized items (e.g., Backend) */}
-              {cat.subcategories && cat.subcategories.map((sub, idx) => (
-                <div key={sub.label} style={{ marginBottom: idx < cat.subcategories.length - 1 ? 16 : 0 }}>
-                  <p className="section-eyebrow" style={{ marginBottom: 8, fontSize: 8 }}>
-                    {sub.label}
-                  </p>
-                  {sub.items.map((item) => (
-                    <span className="tech-tag" key={item}>{item}</span>
-                  ))}
-                </div>
-              ))}
+              <div className="tech-tags">
+                {card.items.map((item) => (
+                  <span className="tech-tag" key={item}>{item}</span>
+                ))}
+              </div>
 
               {/* Decorative code block for Languages card */}
-              {cat.id === 'languages' && <CodeDecoration />}
+              {card.id === 'languages' && <CodeDecoration />}
             </div>
           </FadeIn>
         );
       })}
 
-      {/* Currently Learning — dark accent card */}
-      <FadeIn delay={0.15}>
-        <div className="tech-card-dark">
-          <div>
-            <p style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.2em', color: 'rgba(255,255,255,0.4)', marginBottom: 20 }}>
-              Currently Learning
-            </p>
-            <p style={{ fontFamily: 'DM Serif Display, serif', fontSize: 28, color: '#fff', letterSpacing: '-0.025em', lineHeight: 1.15, marginBottom: 16 }}>
-              {CURRENTLY_LEARNING.title}<br />
-              <em style={{ color: 'rgba(255,255,255,0.5)' }}>{CURRENTLY_LEARNING.subtitle}</em>
-            </p>
-            <p style={{ fontFamily: 'DM Sans, sans-serif', fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 1.7, fontWeight: 300 }}>
-              {CURRENTLY_LEARNING.description}
-            </p>
+      {/* Currently Learning — same card layout, with a filled icon */}
+      <FadeIn delay={0.25}>
+        <div className="tech-card tech-card-learning">
+          <div className="tech-icon">
+            <Sparkles size={20} />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 24, borderTop: '1px solid rgba(255,255,255,0.1)', marginTop: 32 }}>
-            <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)' }}>
-              {CURRENTLY_LEARNING.label}
-            </span>
-            <ChevronRight size={14} style={{ color: 'rgba(255,255,255,0.3)' }} />
+          <p className="tech-card-title">Currently Learning</p>
+
+          <div className="tech-tags">
+            {CURRENTLY_LEARNING.topics.map((topic) => (
+              <span className="tech-tag" key={topic}>{topic}</span>
+            ))}
+          </div>
+
+          <div className="tech-focus">
+            <p className="tech-focus-label">{CURRENTLY_LEARNING.label}</p>
+            <div className="tech-focus-body">
+              <p className="tech-focus-title">
+                {CURRENTLY_LEARNING.title} <em>{CURRENTLY_LEARNING.subtitle}</em>
+              </p>
+              <p className="tech-focus-desc">{CURRENTLY_LEARNING.description}</p>
+            </div>
           </div>
         </div>
       </FadeIn>
