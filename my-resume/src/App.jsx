@@ -18,6 +18,7 @@ import { useState, useCallback } from 'react';
 import Loader from './components/layout/Loader';
 import Navbar from './components/layout/Navbar';
 import MobileMenu from './components/layout/MobileMenu';
+import ChatBot from './components/common/ChatBot';
 
 // Sections (rendered in page order)
 import Hero from './components/sections/Hero';
@@ -57,6 +58,8 @@ const App = () => {
         <Activities />
         <Footer />
       </main>
+
+      <ChatBot />
     </>
   );
 };
