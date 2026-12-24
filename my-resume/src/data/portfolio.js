@@ -61,7 +61,7 @@ export const TECH_CATEGORIES = [
     id: 'ai_backend',
     title: 'AI & Backend',
     subcategories: [
-      { label: 'AI / ML', icon: 'Brain', items: ['LLMs', 'RAG', 'LangChain', 'LangGraph', 'Vector Databases', 'Embeddings', 'Prompt Engineering', 'PyTorch', 'Scikit-learn', 'OpenCV', 'OCR'] },
+      { label: 'AI / ML', icon: 'Brain', items: ['LLMs', 'RAG', 'LangChain', 'LangGraph', 'Vector Databases', 'Embeddings', 'Prompt Engineering', 'PyTorch', 'Scikit-learn', 'OpenCV', 'OCR', 'LLM Fine-tuning', 'LoRA / QLoRA', 'LLM Evaluation', 'Human-in-the-loop Agents'] },
       { label: 'Backend & Frameworks', icon: 'Server', items: ['Django REST Framework', 'FastAPI', 'Flask', 'Node.js', 'Express.js', 'Microservices', 'JWT Auth', 'WebSockets', 'Celery', 'Socket.IO', 'React.js'] },
       { label: 'Databases & Caching', icon: 'Database', items: ['MySQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Vector Stores', 'Query Optimization'] },
     ],
@@ -75,11 +75,11 @@ export const TECH_CATEGORIES = [
 ];
 
 export const CURRENTLY_LEARNING = {
-  title: 'LLM Fine-tuning',
-  subtitle: '& Agent Workflows',
-  description: 'LoRA fine-tuning and evaluation for RAGA, plus human-in-the-loop agent graphs with LangGraph.',
-  label: 'Applied LLM Engineering',
-  topics: ['LoRA Fine-tuning', 'LLM Evaluation', 'LangGraph', 'Human-in-the-loop'],
+  title: 'LLMOps',
+  subtitle: '& Scalable LLM Serving',
+  description: 'Observability, eval pipelines and guardrails for production AI, plus quantized, batched LLM serving with vLLM on Kubernetes.',
+  label: 'Production AI Engineering',
+  topics: ['LLM Observability', 'Evals in CI', 'Guardrails', 'Cost & Latency', 'vLLM & Quantization', 'Kubernetes Serving'],
 };
 
 // ─── Education ────────────────────────────────────────────────────────────────

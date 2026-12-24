@@ -2550,3 +2550,30 @@ section[id], footer[id] { scroll-margin-top: 72px; }
   }
   .chat-launcher { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
 }
+
+/* Phones: tighter, shorter messages */
+@media (max-width: 640px) {
+  .chat-msg { max-width: 92%; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; }
+  .chat-msg p + p { margin-top: 6px; }
+  .chat-list li { font-size: 13px; line-height: 1.45; }
+  .chat-log { gap: 10px; }
+}
+
+/* Phones: smaller overall window */
+@media (max-width: 640px) {
+  .chat-panel { max-height: min(540px, 72dvh); border-radius: 14px; }
+  .chat-head { padding: 12px 14px 4px; }
+  .chat-title h2 { font-size: 14px; }
+  .chat-title p { font-size: 11px; }
+  .chat-log { padding: 6px 14px 10px; }
+  .chat-welcome img { aspect-ratio: 16 / 8; }
+  .chat-welcome p { font-size: 13px; }
+  .chat-welcome a { padding: 10px; font-size: 13px; }
+  .chat-msg { font-size: 13px; padding: 9px 11px; }
+  .chat-list li { font-size: 12.5px; }
+  .chat-chips { padding: 4px 14px 8px; }
+  .chat-chips button { padding: 6px 10px; font-size: 12px; }
+  .chat-form { margin: 0 14px; min-height: 44px; }
+  .chat-form input { height: 42px; font-size: 16px; }
+  .chat-note { padding: 6px 14px 10px; font-size: 10px; }
+}

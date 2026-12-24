@@ -51,7 +51,7 @@ export const CATEGORIES = [
 const stripHtml = (html) => html.replace(/<[^>]+>/g, '');
 const oneLine = (text) => text.replace(/\s*\n\s*/g, ' ');
 const shortTitle = (title) => title.split(' — ')[0];
-const withArticle = (phrase) => `${/^[aeiou]/i.test(phrase) ? 'an' : 'a'} ${phrase}`;
+const withArticle = (phrase) => `${/^([aeiou]|llm|ml|sql)/i.test(phrase) ? 'an' : 'a'} ${phrase}`;
 const joinWords = (items) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 const startOf = (duration) => duration.split(' — ')[0];
@@ -114,9 +114,8 @@ const aboutEntries = [
     keywords: ['who is kaif', 'about kaif', 'about him', 'introduce', 'introduction', 'tell me about kaif', 'about yourself'],
     answer: {
       text: [
-        `${PERSONAL.name} is an AI and backend developer who builds LLM-powered products from end to end.`,
-        'He works on RAG pipelines over vector databases, AI agents that use tools, and the Django, FastAPI and Go backends that serve them, including multi-tenant APIs with async workers and real-time features. Outside of work, his projects cover LLM fine-tuning and computer vision.',
-        'Would you like to hear about his experience or see what he has built?',
+        `${PERSONAL.name} is an AI and backend developer who builds LLM-powered products end to end.`,
+        'His focus: RAG pipelines, tool-using AI agents, and scalable Django, FastAPI and Go backends.',
       ],
     },
   },
@@ -138,12 +137,14 @@ const aboutEntries = [
     id: 'learning',
     category: 'about',
     question: 'What is he learning now?',
-    keywords: ['learning', 'learn', 'studying', 'exploring', 'currently learning', 'next'],
+    keywords: ['learning', 'learn', 'studying', 'exploring', 'currently learning', 'next', 'llmops', 'mlops', 'vllm', 'quantization', 'observability', 'guardrails', 'serving'],
     answer: {
       text: [
         `Right now ${FIRST_NAME} is focused on ${CURRENTLY_LEARNING.title} ${CURRENTLY_LEARNING.subtitle}.`,
-        `${CURRENTLY_LEARNING.description} You can follow the work on his GitHub.`,
+        `${CURRENTLY_LEARNING.description}`,
+        "The topics he's working through:",
       ],
+      list: CURRENTLY_LEARNING.topics,
       links: [{ label: 'GitHub', href: PERSONAL.github }],
     },
   },
@@ -154,8 +155,8 @@ const aboutEntries = [
     keywords: ['study', 'studied', 'education', 'college', 'university', 'degree', 'btech', 'b.tech', 'school', 'qualification', 'graduate', 'graduation', 'graduating'],
     answer: {
       text: [
-        `${FIRST_NAME} is currently pursuing a ${degree.degree.split(' · ')[0]} in ${degree.title} at ${degree.school} (${spanOf(degree.year)}).`,
-        `Before that, he completed ${higherSecondary.title.toLowerCase()} (${spanOf(higherSecondary.year)}) and ${secondary.title.toLowerCase()} (${spanOf(secondary.year)}) at ${secondary.school}.`,
+        `${FIRST_NAME} is pursuing a ${degree.degree.split(' · ')[0]} in ${degree.title} at ${degree.school} (${spanOf(degree.year)}).`,
+        `Earlier, he finished higher secondary (${spanOf(higherSecondary.year)}) and secondary school (${spanOf(secondary.year)}) at ${secondary.school}.`,
       ],
     },
   },
@@ -167,8 +168,7 @@ const aboutEntries = [
     answer: {
       text: [
         `I'm ${ASSISTANT_NAME}, the assistant for this portfolio.`,
-        `To be upfront, I'm not a live AI model. My replies are written from ${FIRST_NAME}'s portfolio, so I stick to his work, projects, skills, awards and contact details.`,
-        'For anything beyond that, the quickest route is to email him directly.',
+        `To be upfront, I'm not a live AI. My answers come from ${FIRST_NAME}'s portfolio: his work, projects, skills and awards.`,
       ],
       links: [emailLink],
     },
@@ -184,7 +184,6 @@ const workEntries = [
     answer: {
       text: [
         `At ${job.company}, ${FIRST_NAME} worked as ${withArticle(job.role)} (${spanOf(job.duration)}, ${job.location.toLowerCase()}).`,
-        job.desc,
         "Here's what he did there:",
       ],
       list: job.points,
@@ -198,8 +197,7 @@ const workEntries = [
     answer: {
       text: [
         `Right now ${FIRST_NAME} is working as ${withArticle(current.role)} at ${current.company}, a ${current.location.toLowerCase()} role he started in ${startOf(current.duration)}.`,
-        current.desc,
-        "I can share the details of what he's built there if you'd like.",
+        'Ask me what he did there and I will share the details.',
       ],
     },
   },
@@ -460,6 +458,168 @@ const smallTalkEntries = [
       list: [`${FIRST_NAME} and his education`, 'Work experience and results', 'Projects and live demos', 'Skills and tech stack', 'Awards and leadership', 'How to contact him'],
     },
   },
+  {
+    id: 'how-are-you',
+    category: 'about',
+    hidden: true,
+    question: 'How are you?',
+    keywords: ['how are you', 'how r u', 'how do you do', "what's up", 'whats up', 'how is it going', "how's it going", 'how are things'],
+    answer: {
+      text: [
+        "I'm doing well, thanks for asking!",
+        `Is there something about ${FIRST_NAME}'s work or projects I can help you find?`,
+      ],
+    },
+  },
+  {
+    id: 'acknowledge',
+    category: 'about',
+    hidden: true,
+    question: 'Okay',
+    keywords: ['ok', 'okay', 'yes', 'yeah', 'yep', 'sure', 'alright', 'hmm', 'hmmm', 'no', 'nope', 'maybe'],
+    answer: { text: ['Sure! Pick a question below, or type anything you would like to know about Kaif.'] },
+  },
+  {
+    id: 'joke',
+    category: 'about',
+    hidden: true,
+    question: 'Tell me a joke',
+    keywords: ['joke', 'jokes', 'funny', 'make me laugh', 'humor', 'humour'],
+    answer: {
+      text: [
+        'Why do programmers prefer dark mode? Because light attracts bugs.',
+        `That's about the extent of my comedy. I'm better at questions about ${FIRST_NAME}'s projects.`,
+      ],
+    },
+  },
+  {
+    id: 'creator',
+    category: 'about',
+    hidden: true,
+    question: 'Who built you?',
+    keywords: ['who made you', 'who built you', 'who created you', 'who developed you', 'who made this', 'who built this', 'how do you work', 'how were you built', 'which model', 'what model', 'chatgpt', 'gpt', 'openai', 'claude', 'gemini', 'powered by'],
+    answer: {
+      text: [
+        `${FIRST_NAME} built this assistant for his portfolio.`,
+        "I'm not powered by ChatGPT or any other AI model. I match your question against answers written from his portfolio data, so what I say stays accurate to what is on this site.",
+        'You can see more of his work in the Projects section.',
+      ],
+    },
+  },
+  {
+    id: 'location',
+    category: 'about',
+    hidden: true,
+    question: 'Where is he based?',
+    keywords: ['where does he live', 'where is he based', 'where is he from', 'where does kaif live', 'location', 'located', 'based in', 'city', 'hometown', 'country', 'timezone', 'time zone', 'where are you from'],
+    answer: {
+      text: [
+        `${FIRST_NAME} studies at ${degree.school} and currently works remotely as ${withArticle(current.role)} at ${current.company}.`,
+        'For anything more specific, such as time zones or meeting up, a quick email is the best way.',
+      ],
+      links: [emailLink],
+    },
+  },
+  {
+    id: 'remote',
+    category: 'contact',
+    hidden: true,
+    question: 'Is he open to remote work?',
+    keywords: ['remote', 'remotely', 'relocate', 'relocation', 'onsite', 'on-site', 'hybrid', 'notice period', 'when can he join', 'join'],
+    answer: {
+      text: [
+        `${FIRST_NAME} is already working remotely at ${current.company}, so remote collaboration is familiar territory for him.`,
+        'For relocation, hybrid or joining dates, please message him directly so he can answer properly.',
+      ],
+      links: [emailLink, { label: 'LinkedIn', href: PERSONAL.linkedin }],
+    },
+  },
+  {
+    id: 'salary',
+    category: 'contact',
+    hidden: true,
+    question: 'What are his rates?',
+    keywords: ['salary', 'ctc', 'package', 'rate', 'rates', 'charge', 'pricing', 'price', 'budget', 'expected salary', 'how much', 'compensation', 'stipend'],
+    answer: {
+      text: [
+        `Compensation isn't something I can speak for. ${FIRST_NAME} discusses that directly once he knows the role or project.`,
+        'Send him a short note about what you have in mind.',
+      ],
+      links: [emailLink, { label: 'LinkedIn', href: PERSONAL.linkedin }],
+    },
+  },
+  {
+    id: 'resume',
+    category: 'contact',
+    hidden: true,
+    question: 'Where is his resume?',
+    keywords: ['resume', 'cv', 'curriculum vitae', 'download resume', 'resume link'],
+    answer: {
+      text: [
+        'You will find the Resume button at the top of the home page.',
+        'If you would like it sent to you directly, email Kaif and he will share it.',
+      ],
+      links: [emailLink],
+    },
+  },
+  {
+    id: 'hobbies',
+    category: 'about',
+    hidden: true,
+    question: 'What does he do outside work?',
+    keywords: ['hobby', 'hobbies', 'interests', 'free time', 'outside work', 'passion', 'passions', 'spare time', 'for fun'],
+    answer: {
+      text: [
+        `Beyond his day job, ${FIRST_NAME} enjoys competing in hackathons, solving problems on LeetCode, and building side projects.`,
+        'Some of those are music-tech projects, like RAGA and Swaralipi.',
+      ],
+      links: [{ label: 'LeetCode', href: PERSONAL.leetcode }, { label: 'GitHub', href: PERSONAL.github }],
+    },
+  },
+  {
+    id: 'why-hire',
+    category: 'about',
+    hidden: true,
+    question: 'Why should I hire him?',
+    keywords: ['why hire', 'why should i hire', 'why should we hire', 'stand out', 'what makes him', 'what makes kaif', 'unique', 'best at', 'strongest', 'worth'],
+    answer: {
+      text: [`Here is the short case for ${FIRST_NAME}:`],
+      list: [
+        'He ships production AI: RAG accuracy up 25%, latency down 40% and LLM costs down 30% at Scalric',
+        'He covers the whole stack, from LLM agents to Go and Django backends',
+        'He has national-level recognition from hackathons and competitions',
+        'He is already learning what production teams need next: LLMOps and scalable LLM serving',
+      ],
+      links: [emailLink],
+    },
+  },
+  {
+    id: 'private',
+    category: 'about',
+    hidden: true,
+    question: 'Personal questions',
+    keywords: ['age', 'how old', 'birthday', 'married', 'single', 'girlfriend', 'wife', 'religion', 'family', 'phone number', 'phone', 'whatsapp', 'address'],
+    answer: {
+      text: [
+        `I keep to ${FIRST_NAME}'s professional side, so I can't help with personal details.`,
+        'His email and LinkedIn are the right places to reach him.',
+      ],
+      links: [emailLink, { label: 'LinkedIn', href: PERSONAL.linkedin }],
+    },
+  },
+  {
+    id: 'offtopic',
+    category: 'about',
+    hidden: true,
+    question: 'Something else',
+    keywords: ['weather', 'what time is it', 'what is the date', 'news', 'cricket', 'football', 'movie', 'movies', 'song', 'songs', 'recipe', 'stock', 'bitcoin', 'crypto price', 'capital of', 'translate', 'calculate', 'homework', 'write code', 'write a poem', 'poem'],
+    answer: {
+      text: [
+        `That one is outside my range. I'm here to talk about ${FIRST_NAME}'s work, not general topics.`,
+        'I can tell you about his experience, projects, skills or awards, though.',
+      ],
+    },
+  },
 ];
 
 // Specific entries first, so they win ties against the broad ones
@@ -543,13 +703,65 @@ const matchSkill = (input) => {
 const FALLBACK = {
   text: [
     `Hmm, I'm not sure I can help with that one. I mainly know about ${FIRST_NAME}'s work, projects, skills and awards.`,
-    'Try one of the topics below, or email him directly for anything else.',
+    'You could try asking:',
   ],
+  list: STARTERS.map((entry) => entry.question),
   links: [{ label: `Email ${FIRST_NAME}`, href: `mailto:${PERSONAL.email}` }],
 };
 
+// ─── Fuzzy matching: typos and partially matching words ──────────────────────
+
+const STOP_WORDS = new Set(
+  'a an the is are was were be do does did he his him she her it its of to in on at for with and or me my you your i am can could would will tell about what which who how any some please kaif khurshid there that this have has get give show know want like need just also than then them they their'.split(' '),
+);
+
+const wordsIn = (text) =>
+  text.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length >= 3 && !STOP_WORDS.has(word));
+
+/** Edit distance, giving up once it exceeds `max` */
+const editDistance = (a, b, max) => {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    previous = row;
+  }
+  return previous[b.length];
+};
+
+/** How well one typed word matches a known word: 1 exact, less for stems and typos */
+const wordSimilarity = (typed, known) => {
+  if (typed === known) return 1;
+  if (typed.length >= 4 && known.length >= 4 && (typed.startsWith(known) || known.startsWith(typed))) return 0.8;
+  const allowed = typed.length >= 7 ? 2 : typed.length >= 4 ? 1 : 0;
+  return allowed && editDistance(typed, known, allowed) <= allowed ? 0.7 : 0;
+};
+
+const ENTRY_WORDS = new Map(
+  ENTRIES.map((entry) => [entry.id, [...new Set(wordsIn(`${entry.keywords.join(' ')} ${entry.question}`))]]),
+);
+
+const fuzzyScore = (entry, typedWords) =>
+  typedWords.reduce(
+    (total, typed) => total + Math.max(0, ...ENTRY_WORDS.get(entry.id).map((known) => wordSimilarity(typed, known))),
+    0,
+  );
+
+/** Best fuzzy matches, strongest first */
+const closestEntries = (typedWords) =>
+  ENTRIES.map((entry) => ({ entry, score: fuzzyScore(entry, typedWords) }))
+    .filter((match) => match.score >= 0.7)
+    .sort((a, b) => b.score - a.score);
+
 /**
  * Finds the best answer for typed text.
+ * 1. Whole-phrase keyword matches (most reliable)
+ * 2. Questions about a specific skill
+ * 3. Fuzzy matches: typos and partly matching words, with a gentle lead-in
+ * 4. Fallback with suggested questions
  * @returns {{ answer: object, category: string|null }}
  */
 export const resolveText = (text) => {
@@ -573,6 +785,15 @@ export const resolveText = (text) => {
 
   if (best) return { answer: best.answer, category: best.category };
   if (skill) return { answer: skill, category: 'skills' };
+
+  const [closest] = closestEntries(wordsIn(text));
+  if (closest) {
+    const sure = closest.score >= 1.6;
+    const answer = sure
+      ? closest.entry.answer
+      : { ...closest.entry.answer, text: ["I'm not completely sure what you meant, but this may help:", ...closest.entry.answer.text] };
+    return { answer, category: closest.entry.category };
+  }
 
   return { answer: FALLBACK, category: null };
 };
